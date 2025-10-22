@@ -42392,4 +42392,42 @@ html:not(.lt-ie10) .not-animated {
 		display: -ms-inline-flexbox;
 		display: inline-flex;
 	}
+
+}
+
+
+/* —— Mobile logo fix —— */
+/* 统一按比例缩放，避免被原始像素撑大 */
+.navbar-brand img,
+.rd-navbar-brand img,
+.header .logo img {
+  height: auto;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* 桌面高度（可按需调整） */
+@media (min-width: 769px) {
+  .navbar-brand img,
+  .rd-navbar-brand img,
+  .header .logo img {
+    max-height: 44px;
+  }
+}
+
+/* 移动端 & 菜单展开时限制 logo 高度 */
+@media (max-width: 768px) {
+  .navbar-brand img,
+  .rd-navbar-brand img,
+  .header .logo img {
+    max-height: 28px;
+  }
+
+  /* 常见侧栏/展开状态下容器中的品牌图 */
+  .offcanvas .navbar-brand img { max-height: 28px; }
+  .navbar-menu.is-active .navbar-brand img { max-height: 28px; }
+  .menu-open .navbar-brand img,
+  .nav-open .navbar-brand img { max-height: 28px; }
+  .rd-navbar-fixed .rd-navbar-brand img { max-height: 28px; }
 }
