@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#a51c30">
+<title>ESIC 星图 · 数学学习平台</title>
+<style>
+  :root{color-scheme:light;font-family:Inter,"Microsoft YaHei",system-ui,sans-serif;color:#241c1d;background:#faf8f5}
+  *{box-sizing:border-box}body{margin:0;min-height:100vh;border-top:6px solid #a51c30;display:grid;place-items:center;padding:24px}
+  main{width:min(100%,36rem);padding:clamp(24px,7vw,56px);background:white;border:1px solid #e2dcd6;border-radius:6px}
+  header{display:flex;align-items:center;gap:15px;flex-wrap:wrap}
+  .mark{font:700 2.2rem Georgia,serif;color:#a51c30;letter-spacing:-.04em}.college{font-size:.9rem;color:#56494a}
+  h1{font-size:clamp(1.65rem,6vw,2.35rem);margin:2.5rem 0 .75rem;line-height:1.25}
+  p{color:#5c5152;line-height:1.6;min-height:1.6em}button,a{font:inherit}
+  button{background:#a51c30;color:#fff;border:0;border-radius:4px;font-weight:650;padding:.75rem 1.25rem;margin-top:.8rem;cursor:pointer}
+  button:disabled{opacity:.65;cursor:wait}button:focus-visible,a:focus-visible{outline:3px solid #563112;outline-offset:4px}
+  a{color:#871628}
+</style>
+<main>
+  <header><span class="mark">ESIC</span><span class="college" lang="en">Equistar International College</span></header>
+  <h1>星图数学学习平台</h1>
+  <p id="status" role="status">正在连接校内课程服务…</p>
+  <button id="enter" type="button" hidden>进入学校登录页</button>
+  <noscript><a href="https://esic-maths-production.up.railway.app/xingtu-tower/login.html">打开学校登录页</a></noscript>
+</main>
+<script>
+  const host = 'https://esic-maths-production.up.railway.app';
+  const statusLine = document.getElementById('status');
+  const enter = document.getElementById('enter');
+  let available = false;
+  async function check() {
+    enter.disabled = true;
+    enter.hidden = false;
+    statusLine.textContent = '正在连接校内课程服务…';
+    try {
+      const response = await fetch(host + '/healthz', {credentials:'omit', cache:'no-store', signal:AbortSignal.timeout(8000)});
+      if (!response.ok) throw new Error();
+      const info = await response.json();
+      available = info.service === 'ESIC Mathematics' && info.courses > 0 && info.items?.exam > 0;
+    } catch { available = false; }
+    statusLine.textContent = available ? '课程服务已就绪，请使用学校账号登录。' : '暂时连不上校内课程服务，请稍后重试。';
+    enter.textContent = available ? '进入学校登录页' : '重试连接';
+    enter.disabled = false;
+  }
+  enter.addEventListener('click', () => available ? location.assign(host + '/xingtu-tower/login.html') : check());
+  check();
+</script>
+</html>
